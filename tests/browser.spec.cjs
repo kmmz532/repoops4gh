@@ -60,6 +60,24 @@ async function setup(
         ...(avatar ? { avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4' } : {}),
       });
     if (path === '/user/repos') return reply(repos);
+    if (path === '/search/issues') {
+      const q = url.searchParams.get('q') || '';
+      const issue = q.includes('is:issue');
+      const draft = q.includes('draft:true');
+      const item = {
+        number: issue ? 12 : 34,
+        title: issue ? 'Improve documentation' : 'Add workspace feature',
+        state: 'open',
+        html_url: 'https://github.com/example/alpha/' + (issue ? 'issues/12' : 'pull/34'),
+        repository_url: 'https://api.github.com/repos/example/alpha',
+        user: { login: 'contributor' },
+        updated_at: '2026-12-23T00:00:00Z',
+        labels: [{ name: 'enhancement' }],
+        comments: 2,
+        ...(issue ? {} : { draft, pull_request: { merged_at: null } }),
+      };
+      return reply({ total_count: 1, incomplete_results: false, items: [item] });
+    }
     const r = repos.find((r) => path === '/repos/' + r.full_name);
     if (r && method === 'GET') return reply(r);
     if (r && method === 'DELETE') {
@@ -111,6 +129,19 @@ test('PAT login, filtering, individual visibility confirmation and logout', asyn
         .some((v) => v.includes('test-only-token')),
     ),
   ).toBe(false);
+});
+test('cross-repository PR and issue workspace filters and navigation', async ({ page }) => {
+  await setup(page);
+  await page.locator('#open-work-items').click();
+  await expect(page.locator('#work-dashboard')).toBeVisible();
+  await expect(page.locator('#work-results .work-item')).toHaveCount(1);
+  await expect(page.locator('#work-results')).toContainText('Add workspace feature');
+  await page.locator('#work-kind [data-kind="issue"]').click();
+  await expect(page.locator('#work-results')).toContainText('Improve documentation');
+  await expect(page.locator('#work-draft-field')).toBeHidden();
+  await page.locator('#back-to-repositories').click();
+  await expect(page.locator('#dashboard')).toBeVisible();
+  await expect(page.locator('#work-dashboard')).toBeHidden();
 });
 test('bulk visibility changes only eligible repositories', async ({ page }) => {
   const writes = await setup(page);
