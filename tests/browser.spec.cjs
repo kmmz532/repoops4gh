@@ -177,9 +177,23 @@ test('mobile list has no internal horizontal scrolling and all actions fit', asy
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     if (width === 320) await setup(page);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      width,
+    const overflow = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .map((element) => ({
+          tag: element.tagName,
+          id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          left: Math.round(element.getBoundingClientRect().left),
+          right: Math.round(element.getBoundingClientRect().right),
+          width: Math.round(element.getBoundingClientRect().width),
+        }))
+        .filter((element) => element.right > innerWidth || element.left < 0)
+        .slice(0, 12),
     );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      JSON.stringify(overflow),
+    ).toBeLessThanOrEqual(width);
     const layout = await page
       .locator('.repo-row')
       .first()
