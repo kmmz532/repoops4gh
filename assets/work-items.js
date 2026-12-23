@@ -38,7 +38,11 @@ export function initWorkItems() {
   }
 
   function queryString() {
-    const terms = [kind === 'pr' ? 'is:pr' : 'is:issue'];
+    const terms = [
+      kind === 'pr'
+        ? 'is:pr {involves:@me commenter:@me review-requested:@me}'
+        : 'is:issue {involves:@me commenter:@me}',
+    ];
     if (state !== 'all') terms.push(state === 'merged' ? 'is:merged' : 'is:' + state);
     if (kind === 'pr' && $('work-draft').checked) terms.push('draft:true');
     if ($('work-repository').value) terms.push('repo:' + $('work-repository').value);
