@@ -22,7 +22,7 @@ jobs:
         if: failure() && steps.format.outcome == 'failure'
         run: |
           npm run format
-          git diff -- > formatting.patch
+          git diff --
       - name: Check release consistency
         env:
           RELEASE_BASE: ${{ github.event.before }}
@@ -63,10 +63,4 @@ jobs:
         with:
           name: browser-test-results
           path: test-results/
-          if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
-        if: failure() && steps.format.outcome == 'failure'
-        with:
-          name: formatting-corrections
-          path: formatting.patch
           if-no-files-found: ignore

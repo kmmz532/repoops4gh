@@ -41,11 +41,7 @@ export function initWorkItems() {
 
   function queryString() {
     if (!login) throw new Error('ログイン中のGitHubアカウントを確認できません。');
-    const terms = [
-      kind === 'pr'
-        ? `is:pr involves:${login}`
-        : `is:issue involves:${login}`,
-    ];
+    const terms = [kind === 'pr' ? `is:pr involves:${login}` : `is:issue involves:${login}`];
     if (state !== 'all') terms.push(state === 'merged' ? 'is:merged' : 'is:' + state);
     if (kind === 'pr' && $('work-draft').checked) terms.push('draft:true');
     if ($('work-repository').value) terms.push('repo:' + $('work-repository').value);
@@ -53,7 +49,6 @@ export function initWorkItems() {
     if (text) terms.push(text);
     return terms.join(' ');
   }
-
 
   function renderItems(items) {
     const fragment = document.createDocumentFragment();
@@ -133,7 +128,6 @@ export function initWorkItems() {
       $('work-search-button').disabled = false;
     }
   }
-
 
   function chooseKind(next) {
     kind = next;
