@@ -285,8 +285,7 @@ async function inspectRepositoryWork({ force = false } = {}) {
     force,
     onProgress: (done, total) => {
       if (sequence === repositoryWorkSequence)
-        $('repo-work-status').textContent =
-          'PR・Issueの有無を確認中… ' + done + ' / ' + total;
+        $('repo-work-status').textContent = 'PR・Issueの有無を確認中… ' + done + ' / ' + total;
     },
   });
   if (sequence !== repositoryWorkSequence || api !== current) return;
@@ -339,14 +338,9 @@ function render() {
   $('export').disabled = $('backup').disabled = busy || !fresh || !filteredRepos.length;
   renderOverview(repos);
   $('dashboard').dataset.density = $('density').value;
-  const unfiltered = [
-    'search',
-    'owner',
-    'visibility',
-    'state',
-    'age',
-    'repo-work-filter',
-  ].every((id) => !$(id).value);
+  const unfiltered = ['search', 'owner', 'visibility', 'state', 'age', 'repo-work-filter'].every(
+    (id) => !$(id).value,
+  );
   $('filter-all').setAttribute('aria-pressed', String(unfiltered));
   $('filter-all').disabled = busy;
   for (const id of displayIds) $(id).disabled = busy;
@@ -359,8 +353,7 @@ function render() {
     button.disabled = busy;
   }
   const n =
-    ['owner', 'visibility', 'state', 'age', 'repo-work-filter'].filter((id) => $(id).value)
-      .length +
+    ['owner', 'visibility', 'state', 'age', 'repo-work-filter'].filter((id) => $(id).value).length +
     ($('sort').value !== 'updated' ? 1 : 0);
   $('filter-count').textContent = n ? '(' + n + ')' : '';
   const scopes = api?.scopes ?? authScopes;
