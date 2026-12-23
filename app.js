@@ -1,5 +1,6 @@
 import { initPwa } from './assets/pwa.js?v=20261223-41';
 import { initWorkItems } from './assets/work-items.js?v=20261223-41';
+import { RepositoryWorkStatus } from './assets/repository-work-status.js?v=20261223-41';
 import { repositoryDialogs } from './assets/repository-dialogs.js?v=20261223-41';
 import { renderOverview, renderRepositories } from './assets/repository-list.js?v=20261223-41';
 import {
@@ -43,6 +44,9 @@ import {
 import { recoveryStore, recoverableTargets } from './assets/recovery.js?v=20261223-41';
 import { historyCheckpoint } from './assets/history-checkpoint.js?v=20261223-41';
 let workItems;
+let repositoryWorkStatus = null;
+let repositoryWorkResults = new Map();
+let repositoryWorkSequence = 0;
 let api,
   user,
   cacheId = null,
@@ -68,7 +72,16 @@ let selectionAnchor = null;
 let searchTimer;
 let filterCache;
 let restoredView = false;
-const filterIds = ['search', 'owner', 'visibility', 'state', 'sort', 'age', 'bulk-action'];
+const filterIds = [
+  'search',
+  'owner',
+  'visibility',
+  'state',
+  'sort',
+  'age',
+  'repo-work-filter',
+  'bulk-action',
+];
 const displayIds = ['page-size', 'density', 'owner-labels'];
 const viewKey = () => 'repo-desk:view:v1:' + cacheId;
 const journal = () => recoveryStore(sessionStorage, 'repo-desk:job:v1:' + cacheId);
@@ -157,7 +170,13 @@ function restoreView() {
         ? []
         : (saved.selected || []).filter((id) => ids.has(id) && !forkSelection.has(id)),
     );
-    for (const id of displayIds) {
+    $('repo-work-filter').addEventListener('change', () => {
+  page = 0;
+  selectionAnchor = null;
+  void inspectRepositoryWork();
+});
+$('repo-work-retry').onclick = () => void inspectRepositoryWork({ force: true });
+for (const id of displayIds) {
       const value = saved.display?.[id];
       if ([...$(id).options].some((option) => option.value === value)) $(id).value = value;
     }
@@ -216,9 +235,14 @@ function result(r, ok, message) {
 }
 function filtered() {
   const filters = Object.fromEntries(
-    ['search', 'owner', 'visibility', 'state', 'sort', 'age'].map((k) => [k, $(k).value]),
+    ['search', 'owner', 'visibility', 'state', 'sort', 'age', 'repo-work-filter'].map((k) => [
+      k,
+      $(k).value,
+    ]),
   );
-  const key = JSON.stringify(filters);
+  const workFilter = filters['repo-work-filter'];
+  delete filters['repo-work-filter'];
+  const key = JSON.stringify({ ...filters, workFilter });
   const minute = Math.floor(Date.now() / 60000);
   if (
     filterCache?.repos === repos &&
@@ -227,12 +251,63 @@ function filtered() {
     filterCache.minute === minute
   )
     return filterCache.result;
-  const source =
+  let source =
     filters.state === 'unused-fork' ? repos.filter((r) => forkCandidates?.has(r.id)) : repos;
   if (filters.state === 'unused-fork') filters.state = 'fork';
+  if (workFilter) {
+    source = source.filter((repo) => {
+      const work = repositoryWorkResults.get(repo.id);
+      if (!work) return false;
+      if (workFilter === 'pr') return work.hasPullRequests;
+      if (workFilter === 'issue') return work.hasIssues;
+      if (workFilter === 'either') return work.hasPullRequests || work.hasIssues;
+      if (workFilter === 'both') return work.hasPullRequests && work.hasIssues;
+      if (workFilter === 'neither') return !work.hasPullRequests && !work.hasIssues;
+      return true;
+    });
+  }
   const result = filterRepos(source, filters);
   filterCache = { repos, forks: forkCandidates, key, minute, result };
   return result;
+}
+async function inspectRepositoryWork({ force = false } = {}) {
+  const current = api;
+  const sequence = ++repositoryWorkSequence;
+  if (!current || !$('repo-work-filter').value) {
+    $('repo-work-status').textContent = '';
+    $('repo-work-retry').hidden = true;
+    filterCache = null;
+    render();
+    return;
+  }
+  if (!repositoryWorkStatus || repositoryWorkStatus.api !== current)
+    repositoryWorkStatus = new RepositoryWorkStatus(current);
+  const inspector = repositoryWorkStatus;
+  $('repo-work-retry').hidden = true;
+  $('repo-work-status').textContent = 'PR・Issueの有無を確認中… 0 / ' + repos.length;
+  filterCache = null;
+  render();
+  const { results, errors } = await inspector.inspectMany(repos, {
+    force,
+    onProgress: (done, total) => {
+      if (sequence === repositoryWorkSequence)
+        $('repo-work-status').textContent =
+          'PR・Issueの有無を確認中… ' + done + ' / ' + total;
+    },
+  });
+  if (sequence !== repositoryWorkSequence || api !== current) return;
+  for (const [id, value] of results) repositoryWorkResults.set(id, value);
+  filterCache = null;
+  render();
+  const unknown = repos.length - results.size;
+  $('repo-work-status').textContent =
+    '確認済み ' +
+    results.size +
+    ' / ' +
+    repos.length +
+    ' リポジトリ' +
+    (unknown ? '。' + unknown + '件は未確認です。' : '。');
+  $('repo-work-retry').hidden = unknown === 0;
 }
 function visible() {
   return filtered().slice(page * pageSize, (page + 1) * pageSize);
@@ -270,7 +345,14 @@ function render() {
   $('export').disabled = $('backup').disabled = busy || !fresh || !filteredRepos.length;
   renderOverview(repos);
   $('dashboard').dataset.density = $('density').value;
-  const unfiltered = ['search', 'owner', 'visibility', 'state', 'age'].every((id) => !$(id).value);
+  const unfiltered = [
+    'search',
+    'owner',
+    'visibility',
+    'state',
+    'age',
+    'repo-work-filter',
+  ].every((id) => !$(id).value);
   $('filter-all').setAttribute('aria-pressed', String(unfiltered));
   $('filter-all').disabled = busy;
   for (const id of displayIds) $(id).disabled = busy;
@@ -283,7 +365,8 @@ function render() {
     button.disabled = busy;
   }
   const n =
-    ['owner', 'visibility', 'state', 'age'].filter((id) => $(id).value).length +
+    ['owner', 'visibility', 'state', 'age', 'repo-work-filter'].filter((id) => $(id).value)
+      .length +
     ($('sort').value !== 'updated' ? 1 : 0);
   $('filter-count').textContent = n ? '(' + n + ')' : '';
   const scopes = api?.scopes ?? authScopes;
@@ -488,12 +571,16 @@ async function refresh() {
       }
       showGrantButton();
       render();
+      if ($('repo-work-filter').value) void inspectRepositoryWork();
     }
   }
 }
 async function login(token, source, grantedScopes = null, remember = false, restoring = false) {
   const seq = ++session;
   const candidate = new GitHub(token);
+  repositoryWorkSequence++;
+  repositoryWorkStatus = new RepositoryWorkStatus(candidate);
+  repositoryWorkResults = new Map();
   const saved = restoring ? loadSession() : null;
   if (saved) cacheId = saved.cacheId;
   const cached = saved?.token === token ? readRepositoryCache(saved) : null;
@@ -598,7 +685,15 @@ function logout({ remote = false, switching = false } = {}) {
   $('dialog-error').textContent = '';
   resetProgress();
   $('stats').replaceChildren();
-  for (const id of ['search', 'owner', 'visibility', 'state', 'age', 'bulk-action'])
+  for (const id of [
+    'search',
+    'owner',
+    'visibility',
+    'state',
+    'age',
+    'repo-work-filter',
+    'bulk-action',
+  ])
     $(id).value = '';
   $('sort').value = 'updated';
   $('page-size').value = '30';
@@ -608,6 +703,11 @@ function logout({ remote = false, switching = false } = {}) {
   selectionAnchor = null;
   clearTimeout(searchTimer);
   filterCache = null;
+  repositoryWorkSequence++;
+  repositoryWorkStatus = null;
+  repositoryWorkResults.clear();
+  $('repo-work-status').textContent = '';
+  $('repo-work-retry').hidden = true;
   api = null;
   user = null;
   showAvatar(null);
@@ -789,7 +889,8 @@ for (const id of displayIds)
     render();
   });
 $('filter-all').onclick = () => {
-  for (const id of ['search', 'owner', 'visibility', 'state', 'age']) $(id).value = '';
+  for (const id of ['search', 'owner', 'visibility', 'state', 'age', 'repo-work-filter'])
+    $(id).value = '';
   selectionAnchor = null;
   page = 0;
   render();
@@ -804,7 +905,7 @@ for (const button of document.querySelectorAll('[data-filter]')) {
   };
 }
 $('reset-filters').onclick = () => {
-  for (const id of ['owner', 'visibility', 'state', 'age']) $(id).value = '';
+  for (const id of ['owner', 'visibility', 'state', 'age', 'repo-work-filter']) $(id).value = '';
   $('sort').value = 'updated';
   selectionAnchor = null;
   page = 0;
