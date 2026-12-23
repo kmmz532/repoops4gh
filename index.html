@@ -238,7 +238,20 @@
                   <option value="365">1年以上</option>
                   <option value="730">2年以上</option>
                 </select></label
+              ><label
+                >PR・Issue<select id="repo-work-filter">
+                  <option value="">指定なし</option>
+                  <option value="pr">PRがある</option>
+                  <option value="issue">Issueがある</option>
+                  <option value="either">PRまたはIssueがある</option>
+                  <option value="both">PRとIssueの両方がある</option>
+                  <option value="neither">PRもIssueもない</option>
+                </select></label
               ><button id="reset-filters">条件をリセット</button>
+            </div>
+            <div class="repo-work-filter-status">
+              <p id="repo-work-status" class="muted" role="status" aria-live="polite"></p>
+              <button id="repo-work-retry" hidden>未確認を再試行</button>
             </div>
             <div class="toolbar display-settings">
               <label
