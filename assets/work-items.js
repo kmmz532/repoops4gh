@@ -17,7 +17,7 @@ export function initWorkItems() {
   let kind = 'pr';
   let state = 'open';
   let page = 1;
-  let total = 0;
+  const seenItems = new Set();
   let loading = false;
   let queryTimer;
   const pageSize = 50;
@@ -39,19 +39,83 @@ export function initWorkItems() {
     if ([...select.options].some((option) => option.value === current)) select.value = current;
   }
 
-  function queryString() {
+  function queryStrings() {
     if (!login) throw new Error('ログイン中のGitHubアカウントを確認できません。');
-    const terms = [
+    const related =
       kind === 'pr'
-        ? `is:pr {involves:${login} commenter:${login} review-requested:${login}}`
-        : `is:issue {involves:${login} commenter:${login}}`,
-    ];
-    if (state !== 'all') terms.push(state === 'merged' ? 'is:merged' : 'is:' + state);
-    if (kind === 'pr' && $('work-draft').checked) terms.push('draft:true');
-    if ($('work-repository').value) terms.push('repo:' + $('work-repository').value);
+        ? [
+            `is:pr involves:${login}`,
+            `is:pr commenter:${login}`,
+            `is:pr review-requested:${login}`,
+          ]
+        : [`is:issue involves:${login}`, `is:issue commenter:${login}`];
+    const filters = [];
+    if (state !== 'all') filters.push(state === 'merged' ? 'is:merged' : 'is:' + state);
+    if (kind === 'pr' && $('work-draft').checked) filters.push('draft:true');
+    if ($('work-repository').value) filters.push('repo:' + $('work-repository').value);
     const text = $('work-search').value.trim();
-    if (text) terms.push(text);
-    return terms.join(' ');
+    if (text) filters.push(text);
+    return related.map((query) => [query, ...filters].join(' '));
+  }
+
+  async function load({ append = false } = {}) {
+    if (!api || loading) return;
+    loading = true;
+    $('work-load-more').disabled = true;
+    $('work-search-button').disabled = true;
+    status.textContent = 'GitHubから取得中…';
+    if (!append) {
+      page = 1;
+      list.replaceChildren();
+      seenItems.clear();
+    }
+    try {
+      const results = await Promise.all(
+        queryStrings().map((query) => {
+          const q = encodeURIComponent(query);
+          return api.get(
+            '/search/issues?q=' +
+              q +
+              '&sort=updated&order=desc&per_page=' +
+              pageSize +
+              '&page=' +
+              page,
+          );
+        }),
+      );
+      if (results.some((result) => !Array.isArray(result.items)))
+        throw new Error('GitHubから予期しない応答が返された。');
+      const items = new Map();
+      for (const result of results) {
+        for (const item of result.items) {
+          const key = item.id || item.html_url;
+          if (key && !seenItems.has(key)) items.set(key, item);
+        }
+      }
+      const ordered = [...items.entries()].sort(
+        (a, b) => Date.parse(b[1].updated_at || 0) - Date.parse(a[1].updated_at || 0),
+      );
+      for (const [key] of ordered) seenItems.add(key);
+      renderItems(ordered.map(([, item]) => item));
+      const shown = list.childElementCount;
+      const hasMore = results.some(
+        (result) => result.items.length === pageSize && page * pageSize < result.total_count,
+      );
+      status.textContent = '重複を除いて ' + shown + '件を表示';
+      if (results.some((result) => result.incomplete_results))
+        status.textContent += '（検索結果は一部のみ）';
+      $('work-load-more').hidden = !hasMore || page >= 10;
+      $('work-load-more').textContent = 'さらに読み込む';
+      if (page >= 10 && hasMore)
+        status.textContent += '。GitHub検索APIの上限により、ここから先は取得できません。';
+    } catch (error) {
+      status.textContent = '取得に失敗: ' + (error?.message || String(error));
+      $('work-load-more').hidden = true;
+    } finally {
+      loading = false;
+      $('work-load-more').disabled = false;
+      $('work-search-button').disabled = false;
+    }
   }
 
   function renderItems(items) {
@@ -101,7 +165,6 @@ export function initWorkItems() {
     status.textContent = 'GitHubから取得中…';
     if (!append) {
       page = 1;
-      total = 0;
       list.replaceChildren();
     }
     try {
