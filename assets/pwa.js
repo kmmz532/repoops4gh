@@ -1,4 +1,4 @@
-import { $ } from './ui.js?v=20261223-44';
+import { $ } from './ui.js?v=20261223-45';
 
 export function initPwa(canReload) {
   let prompt = null;
