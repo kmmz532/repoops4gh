@@ -170,13 +170,7 @@ function restoreView() {
         ? []
         : (saved.selected || []).filter((id) => ids.has(id) && !forkSelection.has(id)),
     );
-    $('repo-work-filter').addEventListener('change', () => {
-  page = 0;
-  selectionAnchor = null;
-  void inspectRepositoryWork();
-});
-$('repo-work-retry').onclick = () => void inspectRepositoryWork({ force: true });
-for (const id of displayIds) {
+    for (const id of displayIds) {
       const value = saved.display?.[id];
       if ([...$(id).options].some((option) => option.value === value)) $(id).value = value;
     }
@@ -879,6 +873,12 @@ for (const id of ['owner', 'visibility', 'state', 'sort', 'age'])
     selectionAnchor = null;
     render();
   });
+$('repo-work-filter').addEventListener('change', () => {
+  page = 0;
+  selectionAnchor = null;
+  void inspectRepositoryWork();
+});
+$('repo-work-retry').onclick = () => void inspectRepositoryWork({ force: true });
 for (const id of displayIds)
   $(id).addEventListener('change', () => {
     if (id === 'page-size') {
