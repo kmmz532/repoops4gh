@@ -1221,3 +1221,11 @@ input[type='checkbox']:disabled {
   margin: 0;
   font-size: 12px;
 }
+
+@media (max-width: 520px) {
+  #account-menu > summary.icon-button {
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+}
