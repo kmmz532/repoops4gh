@@ -1,8 +1,8 @@
-import { initPwa } from './assets/pwa.js?v=20261223-46';
-import { initWorkItems } from './assets/work-items.js?v=20261223-46';
-import { RepositoryWorkStatus } from './assets/repository-work-status.js?v=20261223-46';
-import { repositoryDialogs } from './assets/repository-dialogs.js?v=20261223-46';
-import { renderOverview, renderRepositories } from './assets/repository-list.js?v=20261223-46';
+import { initPwa } from './assets/pwa.js?v=20261223-47';
+import { initWorkItems } from './assets/work-items.js?v=20261223-47';
+import { RepositoryWorkStatus } from './assets/repository-work-status.js?v=20261223-47';
+import { repositoryDialogs } from './assets/repository-dialogs.js?v=20261223-47';
+import { renderOverview, renderRepositories } from './assets/repository-list.js?v=20261223-47';
 import {
   loadSession,
   saveSession,
@@ -17,10 +17,10 @@ import {
   listSessions,
   activateSession,
   deactivateSession,
-} from './assets/session.js?v=20261223-46';
-import { inspectFork, scanForks } from './assets/forks.js?v=20261223-46';
-import { transferDialog } from './assets/transfer.js?v=20261223-46';
-import { bulk as runBulk } from './assets/bulk.js?v=20261223-46';
+} from './assets/session.js?v=20261223-47';
+import { inspectFork, scanForks } from './assets/forks.js?v=20261223-47';
+import { transferDialog } from './assets/transfer.js?v=20261223-47';
+import { bulk as runBulk } from './assets/bulk.js?v=20261223-47';
 import {
   $,
   make,
@@ -31,18 +31,18 @@ import {
   progress,
   resetProgress,
   checkbox,
-} from './assets/ui.js?v=20261223-46';
-import { snapshot as copySnapshot, verifyRepository } from './assets/operations.js?v=20261223-46';
-import { GitHub, filterRepos, validName, metadataBackup } from './assets/github.js?v=20261223-46';
+} from './assets/ui.js?v=20261223-47';
+import { snapshot as copySnapshot, verifyRepository } from './assets/operations.js?v=20261223-47';
+import { GitHub, filterRepos, validName, metadataBackup } from './assets/github.js?v=20261223-47';
 import {
   configured,
   shared,
   initAuth,
   startOAuth,
   finishOAuth,
-} from './assets/auth.js?v=20261223-46';
-import { recoveryStore, recoverableTargets } from './assets/recovery.js?v=20261223-46';
-import { historyCheckpoint } from './assets/history-checkpoint.js?v=20261223-46';
+} from './assets/auth.js?v=20261223-47';
+import { recoveryStore, recoverableTargets } from './assets/recovery.js?v=20261223-47';
+import { historyCheckpoint } from './assets/history-checkpoint.js?v=20261223-47';
 let workItems;
 let repositoryWorkStatus = null;
 let repositoryWorkResults = new Map();
