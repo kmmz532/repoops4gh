@@ -1,5 +1,5 @@
-@import url('./vendor/beercss/button.css?v=20261223-56') layer(material);
-@import url('./vendor/beercss/chip.css?v=20261223-56') layer(material);
+@import url('./vendor/beercss/button.css?v=20261223-57') layer(material);
+@import url('./vendor/beercss/chip.css?v=20261223-57') layer(material);
 * {
   box-sizing: border-box;
 }
@@ -1097,8 +1097,22 @@ input[type='checkbox']:disabled {
 }
 
 /* Cross-repository pull request and issue workspace. */
-.work-nav {
-  white-space: nowrap;
+.work-entry-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.work-entry-link:hover {
+  background: transparent;
+  text-decoration: underline;
 }
 #work-dashboard {
   min-width: 0;
@@ -1201,12 +1215,6 @@ input[type='checkbox']:disabled {
   }
   .work-tabs button {
     flex: 1;
-  }
-  .work-nav {
-    width: 36px;
-    min-width: 36px;
-    padding: 0;
-    font-size: 11px;
   }
 }
 
