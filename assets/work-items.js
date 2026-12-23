@@ -58,6 +58,45 @@ export function initWorkItems() {
     return related.map((query) => [query, ...filters].join(' '));
   }
 
+  function renderItems(items) {
+    const fragment = document.createDocumentFragment();
+    for (const item of items) {
+      const article = make('article', undefined, { className: 'work-item' });
+      const top = make('div', undefined, { className: 'work-item-top' });
+      const repoName = (item.repository_url || '').replace('https://api.github.com/repos/', '');
+      top.append(
+        make('span', repoName || 'Repository', { className: 'work-repo' }),
+        make(
+          'span',
+          item.state === 'open' ? 'Open' : item.pull_request?.merged_at ? 'Merged' : 'Closed',
+          {
+            className: 'work-state' + (item.state === 'open' ? ' is-open' : ''),
+          },
+        ),
+      );
+      if (kind === 'pr' && item.draft)
+        top.append(make('span', 'Draft', { className: 'work-state' }));
+      const link = make('a', '#' + item.number + ' ' + item.title, {
+        href: item.html_url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        className: 'work-title',
+      });
+      const meta = make('div', undefined, { className: 'work-meta' });
+      const author = item.user?.login ? '@' + item.user.login : '作成者不明';
+      const updated = item.updated_at ? new Date(item.updated_at).toLocaleString() : '';
+      meta.append(make('span', author), make('span', '更新 ' + updated));
+      if (item.comments) meta.append(make('span', 'コメント ' + item.comments));
+      const labels = make('div', undefined, { className: 'work-labels' });
+      for (const label of (item.labels || []).slice(0, 6))
+        labels.append(make('span', label.name || String(label), { className: 'work-label' }));
+      article.append(top, link, meta);
+      if (labels.childElementCount) article.append(labels);
+      fragment.append(article);
+    }
+    list.append(fragment);
+  }
+
   async function load({ append = false } = {}) {
     if (!api || loading) return;
     loading = true;
@@ -107,84 +146,6 @@ export function initWorkItems() {
       $('work-load-more').hidden = !hasMore || page >= 10;
       $('work-load-more').textContent = 'さらに読み込む';
       if (page >= 10 && hasMore)
-        status.textContent += '。GitHub検索APIの上限により、ここから先は取得できません。';
-    } catch (error) {
-      status.textContent = '取得に失敗: ' + (error?.message || String(error));
-      $('work-load-more').hidden = true;
-    } finally {
-      loading = false;
-      $('work-load-more').disabled = false;
-      $('work-search-button').disabled = false;
-    }
-  }
-
-  function renderItems(items) {
-    const fragment = document.createDocumentFragment();
-    for (const item of items) {
-      const article = make('article', undefined, { className: 'work-item' });
-      const top = make('div', undefined, { className: 'work-item-top' });
-      const repoName = (item.repository_url || '').replace('https://api.github.com/repos/', '');
-      top.append(
-        make('span', repoName || 'Repository', { className: 'work-repo' }),
-        make(
-          'span',
-          item.state === 'open' ? 'Open' : item.pull_request?.merged_at ? 'Merged' : 'Closed',
-          {
-            className: 'work-state' + (item.state === 'open' ? ' is-open' : ''),
-          },
-        ),
-      );
-      if (kind === 'pr' && item.draft)
-        top.append(make('span', 'Draft', { className: 'work-state' }));
-      const link = make('a', '#' + item.number + ' ' + item.title, {
-        href: item.html_url,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        className: 'work-title',
-      });
-      const meta = make('div', undefined, { className: 'work-meta' });
-      const author = item.user?.login ? '@' + item.user.login : '作成者不明';
-      const updated = item.updated_at ? new Date(item.updated_at).toLocaleString() : '';
-      meta.append(make('span', author), make('span', '更新 ' + updated));
-      if (item.comments) meta.append(make('span', 'コメント ' + item.comments));
-      const labels = make('div', undefined, { className: 'work-labels' });
-      for (const label of (item.labels || []).slice(0, 6))
-        labels.append(make('span', label.name || String(label), { className: 'work-label' }));
-      article.append(top, link, meta);
-      if (labels.childElementCount) article.append(labels);
-      fragment.append(article);
-    }
-    list.append(fragment);
-  }
-
-  async function load({ append = false } = {}) {
-    if (!api || loading) return;
-    loading = true;
-    $('work-load-more').disabled = true;
-    $('work-search-button').disabled = true;
-    status.textContent = 'GitHubから取得中…';
-    if (!append) {
-      page = 1;
-      list.replaceChildren();
-    }
-    try {
-      const q = encodeURIComponent(queryString());
-      const result = await api.get(
-        '/search/issues?q=' + q + '&sort=updated&order=desc&per_page=' + pageSize + '&page=' + page,
-      );
-      if (!Array.isArray(result.items)) throw new Error('GitHubから予期しない応答が返された。');
-      total = result.total_count || 0;
-      renderItems(result.items);
-      const shown = list.childElementCount;
-      status.textContent =
-        total +
-        '件中 ' +
-        shown +
-        '件を表示' +
-        (result.incomplete_results ? '（検索結果は一部のみ）' : '');
-      $('work-load-more').hidden = shown >= total || result.items.length < pageSize || page >= 10;
-      $('work-load-more').textContent = 'さらに読み込む';
-      if (page >= 10 && shown < total)
         status.textContent += '。GitHub検索APIの上限により、ここから先は取得できません。';
     } catch (error) {
       status.textContent = '取得に失敗: ' + (error?.message || String(error));
