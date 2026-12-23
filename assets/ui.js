@@ -1,4 +1,4 @@
-import { bindHelp } from './help.js?v=20261223-52';
+import { bindHelp } from './help.js?v=20261223-53';
 
 export const $ = (id) => document.getElementById(id);
 export const make = (tag, text, props = {}) => {

@@ -17,7 +17,7 @@ export function initWorkItems() {
   let kind = 'pr';
   let state = 'open';
   let page = 1;
-  const seenItems = new Set();
+  let total = 0;
   let loading = false;
   let queryTimer;
   const pageSize = 50;
@@ -39,19 +39,17 @@ export function initWorkItems() {
     if ([...select.options].some((option) => option.value === current)) select.value = current;
   }
 
-  function queryStrings() {
+  function queryString() {
     if (!login) throw new Error('ログイン中のGitHubアカウントを確認できません。');
-    const related =
-      kind === 'pr'
-        ? [`is:pr involves:${login}`, `is:pr review-requested:${login}`]
-        : [`is:issue involves:${login}`];
-    const filters = [];
-    if (state !== 'all') filters.push(state === 'merged' ? 'is:merged' : 'is:' + state);
-    if (kind === 'pr' && $('work-draft').checked) filters.push('draft:true');
-    if ($('work-repository').value) filters.push('repo:' + $('work-repository').value);
+    const terms = [
+      kind === 'pr' ? `is:pr involves:${login}` : `is:issue involves:${login}`,
+    ];
+    if (state !== 'all') terms.push(state === 'merged' ? 'is:merged' : 'is:' + state);
+    if (kind === 'pr' && $('work-draft').checked) terms.push('draft:true');
+    if ($('work-repository').value) terms.push('repo:' + $('work-repository').value);
     const text = $('work-search').value.trim();
-    if (text) filters.push(text);
-    return related.map((query) => [query, ...filters].join(' '));
+    if (text) terms.push(text);
+    return terms.join(' ');
   }
 
 
@@ -102,45 +100,27 @@ export function initWorkItems() {
     status.textContent = 'GitHubから取得中…';
     if (!append) {
       page = 1;
+      total = 0;
       list.replaceChildren();
-      seenItems.clear();
     }
     try {
-      const results = await Promise.all(
-        queryStrings().map((query) =>
-          api.get(
-            '/search/issues?q=' +
-              encodeURIComponent(query) +
-              '&sort=updated&order=desc&per_page=' +
-              pageSize +
-              '&page=' +
-              page,
-          ),
-        ),
+      const q = encodeURIComponent(queryString());
+      const result = await api.get(
+        '/search/issues?q=' + q + '&sort=updated&order=desc&per_page=' + pageSize + '&page=' + page,
       );
-      if (results.some((result) => !Array.isArray(result.items)))
-        throw new Error('GitHubから予期しない応答が返された。');
-      const items = new Map();
-      for (const result of results) {
-        for (const item of result.items) {
-          if (!seenItems.has(item.id)) items.set(item.id, item);
-        }
-      }
-      const ordered = [...items.values()].sort(
-        (a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0),
-      );
-      for (const item of ordered) seenItems.add(item.id);
-      renderItems(ordered);
+      if (!Array.isArray(result.items)) throw new Error('GitHubから予期しない応答が返された。');
+      total = result.total_count || 0;
+      renderItems(result.items);
       const shown = list.childElementCount;
-      const hasMore = results.some(
-        (result) => result.items.length === pageSize && page * pageSize < result.total_count,
-      );
-      status.textContent = '自分に関連するものを重複除外して ' + shown + '件表示';
-      if (results.some((result) => result.incomplete_results))
-        status.textContent += '（検索結果は一部のみ）';
-      $('work-load-more').hidden = !hasMore || page >= 10;
+      status.textContent =
+        total +
+        '件中 ' +
+        shown +
+        '件を表示' +
+        (result.incomplete_results ? '（検索結果は一部のみ）' : '');
+      $('work-load-more').hidden = shown >= total || result.items.length < pageSize || page >= 10;
       $('work-load-more').textContent = 'さらに読み込む';
-      if (page >= 10 && hasMore)
+      if (page >= 10 && shown < total)
         status.textContent += '。GitHub検索APIの上限により、ここから先は取得できません。';
     } catch (error) {
       status.textContent = '取得に失敗: ' + (error?.message || String(error));
