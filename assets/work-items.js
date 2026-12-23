@@ -43,12 +43,8 @@ export function initWorkItems() {
     if (!login) throw new Error('ログイン中のGitHubアカウントを確認できません。');
     const related =
       kind === 'pr'
-        ? [
-            `is:pr involves:${login}`,
-            `is:pr commenter:${login}`,
-            `is:pr review-requested:${login}`,
-          ]
-        : [`is:issue involves:${login}`, `is:issue commenter:${login}`];
+        ? [`is:pr involves:${login}`, `is:pr review-requested:${login}`]
+        : [`is:issue involves:${login}`];
     const filters = [];
     if (state !== 'all') filters.push(state === 'merged' ? 'is:merged' : 'is:' + state);
     if (kind === 'pr' && $('work-draft').checked) filters.push('draft:true');
@@ -57,6 +53,7 @@ export function initWorkItems() {
     if (text) filters.push(text);
     return related.map((query) => [query, ...filters].join(' '));
   }
+
 
   function renderItems(items) {
     const fragment = document.createDocumentFragment();
@@ -110,37 +107,35 @@ export function initWorkItems() {
     }
     try {
       const results = await Promise.all(
-        queryStrings().map((query) => {
-          const q = encodeURIComponent(query);
-          return api.get(
+        queryStrings().map((query) =>
+          api.get(
             '/search/issues?q=' +
-              q +
+              encodeURIComponent(query) +
               '&sort=updated&order=desc&per_page=' +
               pageSize +
               '&page=' +
               page,
-          );
-        }),
+          ),
+        ),
       );
       if (results.some((result) => !Array.isArray(result.items)))
         throw new Error('GitHubから予期しない応答が返された。');
       const items = new Map();
       for (const result of results) {
         for (const item of result.items) {
-          const key = item.id || item.html_url;
-          if (key && !seenItems.has(key)) items.set(key, item);
+          if (!seenItems.has(item.id)) items.set(item.id, item);
         }
       }
-      const ordered = [...items.entries()].sort(
-        (a, b) => Date.parse(b[1].updated_at || 0) - Date.parse(a[1].updated_at || 0),
+      const ordered = [...items.values()].sort(
+        (a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0),
       );
-      for (const [key] of ordered) seenItems.add(key);
-      renderItems(ordered.map(([, item]) => item));
+      for (const item of ordered) seenItems.add(item.id);
+      renderItems(ordered);
       const shown = list.childElementCount;
       const hasMore = results.some(
         (result) => result.items.length === pageSize && page * pageSize < result.total_count,
       );
-      status.textContent = '重複を除いて ' + shown + '件を表示';
+      status.textContent = '自分に関連するものを重複除外して ' + shown + '件表示';
       if (results.some((result) => result.incomplete_results))
         status.textContent += '（検索結果は一部のみ）';
       $('work-load-more').hidden = !hasMore || page >= 10;
@@ -156,6 +151,7 @@ export function initWorkItems() {
       $('work-search-button').disabled = false;
     }
   }
+
 
   function chooseKind(next) {
     kind = next;

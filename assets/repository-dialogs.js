@@ -1,4 +1,4 @@
-import { closeHelp } from './help.js?v=20261223-51';
+import { closeHelp } from './help.js?v=20261223-52';
 import {
   $,
   make,
@@ -12,7 +12,7 @@ import {
   copyVisibilityFields,
   readCopyVisibility,
   helpChip,
-} from './ui.js?v=20261223-51';
+} from './ui.js?v=20261223-52';
 import {
   repoPath,
   validBranch,
@@ -21,10 +21,10 @@ import {
   featurePatch,
   branchMerged,
   gitCopyCommands,
-} from './github.js?v=20261223-51';
-import { visibilityPatch } from './operations.js?v=20261223-51';
-import { copyHistory } from './history.js?v=20261223-51';
-import { withHistoryLock } from './history-checkpoint.js?v=20261223-51';
+} from './github.js?v=20261223-52';
+import { visibilityPatch } from './operations.js?v=20261223-52';
+import { copyHistory } from './history.js?v=20261223-52';
+import { withHistoryLock } from './history-checkpoint.js?v=20261223-52';
 export function repositoryDialogs(context) {
   const { api, user, open, ownerInput, assertNames, verifyRepo, snapshot, result, historyJournal } =
     context;
