@@ -1224,8 +1224,8 @@ input[type='checkbox']:disabled {
 
 @media (max-width: 520px) {
   #account-menu > summary.icon-button {
-    width: 42px;
-    height: 42px;
-    min-height: 42px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
   }
 }
