@@ -1,4 +1,4 @@
-import { repoPath } from './github.js?v=20261223-41';
+import { repoPath } from './github.js?v=20261223-42';
 export async function snapshot(
   api,
   user,
