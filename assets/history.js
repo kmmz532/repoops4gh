@@ -1,10 +1,10 @@
-import { repoPath } from './github.js?v=20261223-39';
-import { checkSha, planHistory } from './history-plan.js?v=20261223-39';
+import { repoPath } from './github.js?v=20261223-40';
+import { checkSha, planHistory } from './history-plan.js?v=20261223-40';
 
-import { transferHistoryObjects } from './history-transfer.js?v=20261223-39';
-import { historyAnchors } from './history-anchors.js?v=20261223-39';
+import { transferHistoryObjects } from './history-transfer.js?v=20261223-40';
+import { historyAnchors } from './history-anchors.js?v=20261223-40';
 
-export { planHistory } from './history-plan.js?v=20261223-39';
+export { planHistory } from './history-plan.js?v=20261223-40';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
