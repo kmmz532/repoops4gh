@@ -326,15 +326,33 @@
       </section>
       <section id="work-dashboard" hidden>
         <div class="heading">
-          <div><h1>開発状況</h1><p class="muted">複数リポジトリのPull RequestとIssueをまとめて確認。</p></div>
+          <div>
+            <h1>開発状況</h1>
+            <p class="muted">複数リポジトリのPull RequestとIssueをまとめて確認。</p>
+          </div>
           <button id="back-to-repositories">リポジトリ一覧へ戻る</button>
         </div>
         <div class="work-toolbar">
-          <div id="work-kind" class="work-tabs" aria-label="一覧の種類"><button data-kind="pr" aria-pressed="true">Pull Requests</button><button data-kind="issue" aria-pressed="false">Issues</button></div>
-          <div id="work-state" class="work-tabs" aria-label="状態"><button data-state="open" aria-pressed="true">Open</button><button data-state="closed" aria-pressed="false">Closed</button><button data-state="all" aria-pressed="false">すべて</button></div>
-          <label>リポジトリ<select id="work-repository"><option value="">すべてのリポジトリ</option></select></label>
-          <label class="work-search">キーワード<input id="work-search" type="search" placeholder="タイトル・本文を検索" /></label>
-          <label id="work-draft-field" class="check"><input id="work-draft" type="checkbox" />Draftのみ</label>
+          <div id="work-kind" class="work-tabs" aria-label="一覧の種類">
+            <button data-kind="pr" aria-pressed="true">Pull Requests</button
+            ><button data-kind="issue" aria-pressed="false">Issues</button>
+          </div>
+          <div id="work-state" class="work-tabs" aria-label="状態">
+            <button data-state="open" aria-pressed="true">Open</button
+            ><button data-state="closed" aria-pressed="false">Closed</button
+            ><button data-state="all" aria-pressed="false">すべて</button>
+          </div>
+          <label
+            >リポジトリ<select id="work-repository">
+              <option value="">すべてのリポジトリ</option>
+            </select></label
+          >
+          <label class="work-search"
+            >キーワード<input id="work-search" type="search" placeholder="タイトル・本文を検索"
+          /></label>
+          <label id="work-draft-field" class="check"
+            ><input id="work-draft" type="checkbox" />Draftのみ</label
+          >
           <button id="work-search-button" class="primary">検索</button>
         </div>
         <p id="work-status" class="muted" role="status" aria-live="polite"></p>
