@@ -55,11 +55,16 @@ export function initWorkItems() {
       const repoName = (item.repository_url || '').replace('https://api.github.com/repos/', '');
       top.append(
         make('span', repoName || 'Repository', { className: 'work-repo' }),
-        make('span', item.state === 'open' ? 'Open' : item.pull_request?.merged_at ? 'Merged' : 'Closed', {
-          className: 'work-state' + (item.state === 'open' ? ' is-open' : ''),
-        }),
+        make(
+          'span',
+          item.state === 'open' ? 'Open' : item.pull_request?.merged_at ? 'Merged' : 'Closed',
+          {
+            className: 'work-state' + (item.state === 'open' ? ' is-open' : ''),
+          },
+        ),
       );
-      if (kind === 'pr' && item.draft) top.append(make('span', 'Draft', { className: 'work-state' }));
+      if (kind === 'pr' && item.draft)
+        top.append(make('span', 'Draft', { className: 'work-state' }));
       const link = make('a', '#' + item.number + ' ' + item.title, {
         href: item.html_url,
         target: '_blank',
@@ -94,15 +99,23 @@ export function initWorkItems() {
     }
     try {
       const q = encodeURIComponent(queryString());
-      const result = await api.get('/search/issues?q=' + q + '&sort=updated&order=desc&per_page=' + pageSize + '&page=' + page);
+      const result = await api.get(
+        '/search/issues?q=' + q + '&sort=updated&order=desc&per_page=' + pageSize + '&page=' + page,
+      );
       if (!Array.isArray(result.items)) throw new Error('GitHubから予期しない応答が返された。');
       total = result.total_count || 0;
       renderItems(result.items);
       const shown = list.childElementCount;
-      status.textContent = total + '件中 ' + shown + '件を表示' + (result.incomplete_results ? '（検索結果は一部のみ）' : '');
+      status.textContent =
+        total +
+        '件中 ' +
+        shown +
+        '件を表示' +
+        (result.incomplete_results ? '（検索結果は一部のみ）' : '');
       $('work-load-more').hidden = shown >= total || result.items.length < pageSize || page >= 10;
       $('work-load-more').textContent = 'さらに読み込む';
-      if (page >= 10 && shown < total) status.textContent += '。GitHub検索APIの上限により、ここから先は取得できません。';
+      if (page >= 10 && shown < total)
+        status.textContent += '。GitHub検索APIの上限により、ここから先は取得できません。';
     } catch (error) {
       status.textContent = '取得に失敗: ' + (error?.message || String(error));
       $('work-load-more').hidden = true;
