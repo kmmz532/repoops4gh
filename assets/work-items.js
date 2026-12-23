@@ -13,6 +13,7 @@ const make = (tag, text, attrs = {}) => {
 export function initWorkItems() {
   let api = null;
   let repos = [];
+  let login = '';
   let kind = 'pr';
   let state = 'open';
   let page = 1;
@@ -25,9 +26,10 @@ export function initWorkItems() {
   const list = $('work-results');
   const status = $('work-status');
 
-  function setContext(nextApi, nextRepos) {
+  function setContext(nextApi, nextRepos, nextUser) {
     api = nextApi;
     repos = nextRepos || [];
+    login = nextUser?.login || '';
     const select = $('work-repository');
     const current = select.value;
     select.replaceChildren(new Option('すべてのリポジトリ', ''));
@@ -38,10 +40,11 @@ export function initWorkItems() {
   }
 
   function queryString() {
+    if (!login) throw new Error('ログイン中のGitHubアカウントを確認できません。');
     const terms = [
       kind === 'pr'
-        ? 'is:pr {involves:@me commenter:@me review-requested:@me}'
-        : 'is:issue {involves:@me commenter:@me}',
+        ? `is:pr {involves:${login} commenter:${login} review-requested:${login}}`
+        : `is:issue {involves:${login} commenter:${login}}`,
     ];
     if (state !== 'all') terms.push(state === 'merged' ? 'is:merged' : 'is:' + state);
     if (kind === 'pr' && $('work-draft').checked) terms.push('draft:true');
