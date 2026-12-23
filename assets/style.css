@@ -1095,3 +1095,24 @@ input[type='checkbox']:disabled {
     scroll-padding-bottom: 156px;
   }
 }
+
+/* Cross-repository pull request and issue workspace. */
+.work-nav { white-space: nowrap; }
+#work-dashboard { min-width: 0; }
+.work-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 12px; margin: 12px 0; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); }
+.work-toolbar > label { display: grid; gap: 4px; min-width: 150px; flex: 1 1 180px; font-size: 12px; color: var(--muted); }
+.work-toolbar .work-search { flex: 2 1 240px; }
+.work-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.work-tabs button[aria-pressed='true'] { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+.work-results { display: grid; gap: 8px; }
+.work-item { min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.work-item-top, .work-meta, .work-labels { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.work-item-top { font-size: 12px; color: var(--muted); }
+.work-repo { font-weight: 650; overflow-wrap: anywhere; }
+.work-state, .work-label { padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 11px; }
+.work-state.is-open { color: var(--primary); border-color: var(--primary); }
+.work-title { display: block; margin: 8px 0; font-weight: 650; overflow-wrap: anywhere; }
+.work-meta { color: var(--muted); font-size: 12px; }
+.work-labels { margin-top: 8px; }
+.work-label { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .work-toolbar { align-items: stretch; } .work-toolbar > label { flex-basis: 100%; } .work-tabs { width: 100%; } .work-tabs button { flex: 1; } .work-nav { padding-inline: 10px; font-size: 12px; } }
