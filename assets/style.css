@@ -1,5 +1,5 @@
-@import url('./vendor/beercss/button.css?v=20261223-38') layer(material);
-@import url('./vendor/beercss/chip.css?v=20261223-38') layer(material);
+@import url('./vendor/beercss/button.css?v=20261223-39') layer(material);
+@import url('./vendor/beercss/chip.css?v=20261223-39') layer(material);
 * {
   box-sizing: border-box;
 }
@@ -1203,7 +1203,7 @@ input[type='checkbox']:disabled {
     flex: 1;
   }
   .work-nav {
-    padding-inline: 10px;
-    font-size: 12px;
+    padding-inline: 4px;
+    font-size: 11px;
   }
 }
