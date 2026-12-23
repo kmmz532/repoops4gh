@@ -55,9 +55,7 @@ export class RepositoryWorkStatus {
         onProgress(++completed, repos.length);
       }
     };
-    await Promise.all(
-      Array.from({ length: Math.min(concurrency, repos.length) }, () => worker()),
-    );
+    await Promise.all(Array.from({ length: Math.min(concurrency, repos.length) }, () => worker()));
     return { results, errors };
   }
 }
