@@ -42,7 +42,9 @@ export function initWorkItems() {
   function queryString() {
     if (!login) throw new Error('ログイン中のGitHubアカウントを確認できません。');
     const terms = [
-      kind === 'pr' ? `is:pr involves:${login}` : `is:issue involves:${login}`,
+      kind === 'pr'
+        ? `is:pr involves:${login}`
+        : `is:issue involves:${login}`,
     ];
     if (state !== 'all') terms.push(state === 'merged' ? 'is:merged' : 'is:' + state);
     if (kind === 'pr' && $('work-draft').checked) terms.push('draft:true');
