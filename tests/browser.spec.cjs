@@ -81,11 +81,7 @@ async function setup(
     if (/^\/repos\/example\/(alpha|beta)\/pulls$/.test(path))
       return reply(path.includes('/alpha/') ? [{ number: 3, title: 'PR' }] : []);
     if (/^\/repos\/example\/(alpha|beta)\/issues$/.test(path))
-      return reply(
-        path.includes('/beta/')
-          ? [{ number: 4, title: 'Issue' }]
-          : [],
-      );
+      return reply(path.includes('/beta/') ? [{ number: 4, title: 'Issue' }] : []);
     const r = repos.find((r) => path === '/repos/' + r.full_name);
     if (r && method === 'GET') return reply(r);
     if (r && method === 'DELETE') {
