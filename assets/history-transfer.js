@@ -1,4 +1,4 @@
-import { checkSha, identity } from './history-plan.js?v=20261223-42';
+import { checkSha, identity } from './history-plan.js?v=20261223-43';
 
 export async function transferHistoryObjects({
   plan,
