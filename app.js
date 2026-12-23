@@ -1,6 +1,7 @@
-import { initPwa } from './assets/pwa.js?v=20261216-35';
-import { repositoryDialogs } from './assets/repository-dialogs.js?v=20261216-35';
-import { renderOverview, renderRepositories } from './assets/repository-list.js?v=20261216-35';
+import { initPwa } from './assets/pwa.js?v=20261223-36';
+import { initWorkItems } from './assets/work-items.js?v=20261223-36';
+import { repositoryDialogs } from './assets/repository-dialogs.js?v=20261223-36';
+import { renderOverview, renderRepositories } from './assets/repository-list.js?v=20261223-36';
 import {
   loadSession,
   saveSession,
@@ -15,10 +16,10 @@ import {
   listSessions,
   activateSession,
   deactivateSession,
-} from './assets/session.js?v=20261216-35';
-import { inspectFork, scanForks } from './assets/forks.js?v=20261216-35';
-import { transferDialog } from './assets/transfer.js?v=20261216-35';
-import { bulk as runBulk } from './assets/bulk.js?v=20261216-35';
+} from './assets/session.js?v=20261223-36';
+import { inspectFork, scanForks } from './assets/forks.js?v=20261223-36';
+import { transferDialog } from './assets/transfer.js?v=20261223-36';
+import { bulk as runBulk } from './assets/bulk.js?v=20261223-36';
 import {
   $,
   make,
@@ -29,18 +30,19 @@ import {
   progress,
   resetProgress,
   checkbox,
-} from './assets/ui.js?v=20261216-35';
-import { snapshot as copySnapshot, verifyRepository } from './assets/operations.js?v=20261216-35';
-import { GitHub, filterRepos, validName, metadataBackup } from './assets/github.js?v=20261216-35';
+} from './assets/ui.js?v=20261223-36';
+import { snapshot as copySnapshot, verifyRepository } from './assets/operations.js?v=20261223-36';
+import { GitHub, filterRepos, validName, metadataBackup } from './assets/github.js?v=20261223-36';
 import {
   configured,
   shared,
   initAuth,
   startOAuth,
   finishOAuth,
-} from './assets/auth.js?v=20261216-35';
-import { recoveryStore, recoverableTargets } from './assets/recovery.js?v=20261216-35';
-import { historyCheckpoint } from './assets/history-checkpoint.js?v=20261216-35';
+} from './assets/auth.js?v=20261223-36';
+import { recoveryStore, recoverableTargets } from './assets/recovery.js?v=20261223-36';
+import { historyCheckpoint } from './assets/history-checkpoint.js?v=20261223-36';
+let workItems;
 let api,
   user,
   cacheId = null,
@@ -405,6 +407,7 @@ function showAccount(account) {
   $('account-tools').hidden = false;
   $('refresh').hidden = false;
   $('dashboard').hidden = false;
+  $('open-work-items').hidden = false;
   renderAccountChoices();
 }
 function setPermissions(candidate, source, grantedScopes) {
@@ -460,6 +463,7 @@ async function refresh() {
     });
     if (api !== current || externalLogout) return;
     applyList(list);
+    workItems?.setContext(current, repos);
     restoreView();
     lastSynced = Date.now();
     fresh = true;
@@ -625,6 +629,9 @@ function logout({ remote = false, switching = false } = {}) {
   $('selection-panel').classList.remove('has-selection');
   $('login').hidden = false;
   $('dashboard').hidden = true;
+  $('work-dashboard').hidden = true;
+  $('open-work-items').hidden = true;
+  workItems?.reset();
   $('account').hidden = true;
   $('account-tools').hidden = true;
   $('refresh').hidden = true;
@@ -988,6 +995,21 @@ initAuth()
     initializingAuth = false;
   });
 
+workItems = initWorkItems();
+$('open-work-items').onclick = () => {
+  if (!api || !verified) return;
+  $('dashboard').hidden = true;
+  $('work-dashboard').hidden = false;
+  $('account-menu').open = false;
+  workItems.setContext(api, repos);
+  workItems.show();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+};
+$('back-to-repositories').onclick = () => {
+  $('work-dashboard').hidden = true;
+  $('dashboard').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+};
 initPwa(() => !initializingAuth && !busy && !syncing && !$('dialog').open);
 
 // Only synchronize removal/replacement of a remembered credential, not other apps' storage.
