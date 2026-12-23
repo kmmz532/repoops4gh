@@ -1,4 +1,4 @@
-import { repoPath } from './github.js?v=20261223-40';
+import { repoPath } from './github.js?v=20261223-41';
 
 const validSha = (value) => typeof value === 'string' && /^[a-f0-9]{40}$/i.test(value);
 
