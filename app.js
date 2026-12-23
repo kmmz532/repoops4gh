@@ -1095,7 +1095,7 @@ $('open-work-items').onclick = () => {
   $('dashboard').hidden = true;
   $('work-dashboard').hidden = false;
   $('account-menu').open = false;
-  workItems.setContext(api, repos);
+  workItems.setContext(api, repos, user);
   workItems.show();
   window.scrollTo({ top: 0, behavior: 'instant' });
 };
