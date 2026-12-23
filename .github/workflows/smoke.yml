@@ -51,6 +51,7 @@ jobs:
           node --check assets/session.js
           node --check assets/repository-dialogs.js
           node --check assets/pwa.js
+          node --check assets/work-items.js
           node --check sw-pwa.js
           npm test
       - run: npx playwright install --with-deps chromium
