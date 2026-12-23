@@ -1209,3 +1209,15 @@ input[type='checkbox']:disabled {
     font-size: 11px;
   }
 }
+
+.repo-work-filter-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px;
+}
+.repo-work-filter-status p {
+  margin: 0;
+  font-size: 12px;
+}
