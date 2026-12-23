@@ -893,7 +893,7 @@ $('filter-all').onclick = () => {
     $(id).value = '';
   selectionAnchor = null;
   page = 0;
-  render();
+  void inspectRepositoryWork();
 };
 for (const button of document.querySelectorAll('[data-filter]')) {
   button.onclick = () => {
@@ -909,7 +909,7 @@ $('reset-filters').onclick = () => {
   $('sort').value = 'updated';
   selectionAnchor = null;
   page = 0;
-  render();
+  void inspectRepositoryWork();
 };
 $('select-all').onchange = () => {
   for (const r of visible())
