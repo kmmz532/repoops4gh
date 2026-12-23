@@ -78,6 +78,14 @@ async function setup(
       };
       return reply({ total_count: 1, incomplete_results: false, items: [item] });
     }
+    if (/^\\/repos\\/example\\/(alpha|beta)\\/pulls$/.test(path))
+      return reply(path.includes('/alpha/') ? [{ number: 3, title: 'PR' }] : []);
+    if (/^\\/repos\\/example\\/(alpha|beta)\\/issues$/.test(path))
+      return reply(
+        path.includes('/beta/')
+          ? [{ number: 4, title: 'Issue' }]
+          : [],
+      );
     const r = repos.find((r) => path === '/repos/' + r.full_name);
     if (r && method === 'GET') return reply(r);
     if (r && method === 'DELETE') {
@@ -142,6 +150,21 @@ test('cross-repository PR and issue workspace filters and navigation', async ({ 
   await page.locator('#back-to-repositories').click();
   await expect(page.locator('#dashboard')).toBeVisible();
   await expect(page.locator('#work-dashboard')).toBeHidden();
+});
+test('repository list filters repositories by pull requests and issues', async ({ page }) => {
+  await setup(page);
+  await page.locator('#filters summary').click();
+  await page.locator('#repo-work-filter').selectOption('pr');
+  await expect(page.locator('#repo-work-status')).toContainText('確認済み 2 / 2');
+  await expect(page.locator('#rows > li')).toHaveCount(1);
+  await expect(page.locator('#rows')).toContainText('example/alpha');
+  await page.locator('#repo-work-filter').selectOption('issue');
+  await expect(page.locator('#rows > li')).toHaveCount(1);
+  await expect(page.locator('#rows')).toContainText('example/beta');
+  await page.locator('#repo-work-filter').selectOption('either');
+  await expect(page.locator('#rows > li')).toHaveCount(2);
+  await page.locator('#reset-filters').click();
+  await expect(page.locator('#rows > li')).toHaveCount(2);
 });
 test('bulk visibility changes only eligible repositories', async ({ page }) => {
   const writes = await setup(page);
