@@ -39,8 +39,8 @@ export function initWorkItems() {
 
   function queryString() {
     const terms = [kind === 'pr' ? 'is:pr' : 'is:issue'];
-    if (state !== 'all') terms.push('is:' + state);
-    if (kind === 'pr' && $('work-draft').checked) terms.push('is:draft');
+    if (state !== 'all') terms.push(state === 'merged' ? 'is:merged' : 'is:' + state);
+    if (kind === 'pr' && $('work-draft').checked) terms.push('draft:true');
     if ($('work-repository').value) terms.push('repo:' + $('work-repository').value);
     const text = $('work-search').value.trim();
     if (text) terms.push(text);
@@ -130,6 +130,12 @@ export function initWorkItems() {
     kind = next;
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.kind === kind));
     $('work-draft-field').hidden = kind !== 'pr';
+    $('work-state').querySelector('[data-state="merged"]').hidden = kind !== 'pr';
+    if (kind !== 'pr' && state === 'merged') {
+      state = 'open';
+      for (const button of $('work-state').querySelectorAll('button'))
+        button.setAttribute('aria-pressed', String(button.dataset.state === state));
+    }
     load();
   }
 
