@@ -9,11 +9,11 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://avatars.githubusercontent.com; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="theme-color" content="#f0f0f7" />
-    <script src="./assets/theme.js?v=20261216-35"></script>
-    <link rel="manifest" href="./manifest.webmanifest?v=20261216-35" />
-    <link rel="icon" href="./assets/icon.svg?v=20261216-35" type="image/svg+xml" />
-    <link rel="icon" href="./assets/icon-192.png?v=20261216-35" sizes="192x192" type="image/png" />
-    <link rel="apple-touch-icon" href="./assets/icon-192.png?v=20261216-35" />
+    <script src="./assets/theme.js?v=20261223-36"></script>
+    <link rel="manifest" href="./manifest.webmanifest?v=20261223-36" />
+    <link rel="icon" href="./assets/icon.svg?v=20261223-36" type="image/svg+xml" />
+    <link rel="icon" href="./assets/icon-192.png?v=20261223-36" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png?v=20261223-36" />
     <title>RepoOps for GitHub — GitHubリポジトリ管理・一括操作ツール</title>
     <meta
       name="description"
@@ -43,8 +43,8 @@
       content="GitHubリポジトリの一覧・検索・複製・移管・設定変更・一括整理ができるブラウザベースの管理ツール。"
     />
     <meta name="twitter:image" content="https://kmmz.jp/repo-desk/assets/ogp.png" />
-    <link rel="stylesheet" href="./assets/style.css?v=20261216-35" />
-    <script type="module" src="./app.js?v=20261216-35"></script>
+    <link rel="stylesheet" href="./assets/style.css?v=20261223-36" />
+    <script type="module" src="./app.js?v=20261223-36"></script>
   </head>
   <body>
     <header class="app-bar">
@@ -53,9 +53,10 @@
         <span id="active-account-label" hidden></span>
         <button id="refresh" class="icon-button" aria-label="一覧を更新" title="一覧を更新" hidden>
           <svg class="material-icon" aria-hidden="true">
-            <use href="./assets/vendor/material-icons/sprite.svg?v=20261216-35#refresh"></use>
+            <use href="./assets/vendor/material-icons/sprite.svg?v=20261223-36#refresh"></use>
           </svg>
         </button>
+        <button id="open-work-items" class="work-nav" hidden>開発状況</button>
         <details id="account-menu" class="account-menu">
           <summary
             class="icon-button"
@@ -65,7 +66,7 @@
             <img id="account-avatar" alt="" referrerpolicy="no-referrer" hidden />
             <svg id="account-placeholder" class="material-icon" aria-hidden="true">
               <use
-                href="./assets/vendor/material-icons/sprite.svg?v=20261216-35#account_circle"
+                href="./assets/vendor/material-icons/sprite.svg?v=20261223-36#account_circle"
               ></use>
             </svg>
           </summary>
@@ -156,7 +157,7 @@
           </div>
           <button id="create" class="primary fab" aria-label="新規作成">
             <svg class="material-icon" aria-hidden="true">
-              <use href="./assets/vendor/material-icons/sprite.svg?v=20261216-35#add"></use></svg
+              <use href="./assets/vendor/material-icons/sprite.svg?v=20261223-36#add"></use></svg
             ><span>新規作成</span>
           </button>
         </div>
@@ -164,7 +165,7 @@
         <div class="search-tools">
           <label class="search-field"
             ><svg class="material-icon" aria-hidden="true">
-              <use href="./assets/vendor/material-icons/sprite.svg?v=20261216-35#search"></use></svg
+              <use href="./assets/vendor/material-icons/sprite.svg?v=20261223-36#search"></use></svg
             ><span class="sr-only">リポジトリを検索</span
             ><input id="search" type="search" placeholder="名前・説明・言語・トピックで検索"
           /></label>
@@ -323,7 +324,24 @@
           <ol id="results"></ol>
         </details>
       </section>
-      <footer>RepoOps for GitHub · 2026.12.16-35</footer>
+      <section id="work-dashboard" hidden>
+        <div class="heading">
+          <div><h1>開発状況</h1><p class="muted">複数リポジトリのPull RequestとIssueをまとめて確認。</p></div>
+          <button id="back-to-repositories">リポジトリ一覧へ戻る</button>
+        </div>
+        <div class="work-toolbar">
+          <div id="work-kind" class="work-tabs" aria-label="一覧の種類"><button data-kind="pr" aria-pressed="true">Pull Requests</button><button data-kind="issue" aria-pressed="false">Issues</button></div>
+          <div id="work-state" class="work-tabs" aria-label="状態"><button data-state="open" aria-pressed="true">Open</button><button data-state="closed" aria-pressed="false">Closed</button><button data-state="all" aria-pressed="false">すべて</button></div>
+          <label>リポジトリ<select id="work-repository"><option value="">すべてのリポジトリ</option></select></label>
+          <label class="work-search">キーワード<input id="work-search" type="search" placeholder="タイトル・本文を検索" /></label>
+          <label id="work-draft-field" class="check"><input id="work-draft" type="checkbox" />Draftのみ</label>
+          <button id="work-search-button" class="primary">検索</button>
+        </div>
+        <p id="work-status" class="muted" role="status" aria-live="polite"></p>
+        <div id="work-results" class="work-results"></div>
+        <div class="pagination"><button id="work-load-more" hidden>さらに読み込む</button></div>
+      </section>
+      <footer>RepoOps for GitHub · 2026.12.23-36</footer>
     </main>
     <dialog id="dialog">
       <form id="dialog-form">
