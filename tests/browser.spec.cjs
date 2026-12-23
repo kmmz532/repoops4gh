@@ -78,9 +78,9 @@ async function setup(
       };
       return reply({ total_count: 1, incomplete_results: false, items: [item] });
     }
-    if (/^\\/repos\\/example\\/(alpha|beta)\\/pulls$/.test(path))
+    if (/^\/repos\/example\/(alpha|beta)\/pulls$/.test(path))
       return reply(path.includes('/alpha/') ? [{ number: 3, title: 'PR' }] : []);
-    if (/^\\/repos\\/example\\/(alpha|beta)\\/issues$/.test(path))
+    if (/^\/repos\/example\/(alpha|beta)\/issues$/.test(path))
       return reply(
         path.includes('/beta/')
           ? [{ number: 4, title: 'Issue' }]
