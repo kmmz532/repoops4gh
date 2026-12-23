@@ -9,7 +9,7 @@ import {
   checkbox,
   copyVisibilityFields,
   readCopyVisibility,
-} from './ui.js?v=20261223-49';
+} from './ui.js?v=20261223-50';
 import {
   parseTopics,
   changeTopics,
@@ -17,9 +17,9 @@ import {
   featurePatch,
   renamePlan,
   restorePatch,
-} from './github.js?v=20261223-49';
-import { recoveryFields } from './recovery.js?v=20261223-49';
-import { visibilityPatch } from './operations.js?v=20261223-49';
+} from './github.js?v=20261223-50';
+import { recoveryFields } from './recovery.js?v=20261223-50';
+import { visibilityPatch } from './operations.js?v=20261223-50';
 export function bulk(kind, context) {
   const {
     api,

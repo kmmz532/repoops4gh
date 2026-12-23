@@ -1,5 +1,5 @@
-@import url('./vendor/beercss/button.css?v=20261223-49') layer(material);
-@import url('./vendor/beercss/chip.css?v=20261223-49') layer(material);
+@import url('./vendor/beercss/button.css?v=20261223-50') layer(material);
+@import url('./vendor/beercss/chip.css?v=20261223-50') layer(material);
 * {
   box-sizing: border-box;
 }
