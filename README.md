@@ -1,5 +1,7 @@
 # RepoOps for GitHub
 
+![RepoOps for GitHub の画面](assets/screenshot.svg)
+
 GitHubのリポジトリをブラウザから管理・一括操作する非公式Webツール。[公開サイト](https://kmmz.jp/repo-desk/)。
 
 一覧・検索・統計、個別編集・一括管理、ブランチ整理、Fork、独立コピー、設定バックアップ、複数アカウント、PWAに対応する。履歴付き複製はREST APIによるブラウザ内の再構築、またはGitコマンドによる転送に対応する。[機能・制約](docs/product.md)。
