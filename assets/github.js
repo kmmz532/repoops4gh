@@ -285,7 +285,7 @@ export function validBranch(name) {
     !name.includes('//') &&
     name !== '@' &&
     !/[\x00-\x20\x7f~^:?*\[\\]/.test(name) &&
-    name.split('/').every((p) => !p.startsWith('.') && !p.endsWith('.lock'))
+    name.split('/').every((p) => !p.startsWith('.') && !p.endsWith('.') && !p.endsWith('.lock'))
   );
 }
 export function copyPlan(repos, owner, prefix, suffix) {
