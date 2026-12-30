@@ -211,3 +211,8 @@ test('API cancellation aborts an in-flight GET and reports failure', async () =>
   await assert.rejects(request, /cancelled/);
   assert.deepEqual(events, ['start', 'failure']);
 });
+
+test('branch validation rejects components ending in a dot', () => {
+  for (const name of ['feature./work', 'release./candidate']) assert.equal(validBranch(name), false);
+  assert.equal(validBranch('feature/work'), true);
+});
